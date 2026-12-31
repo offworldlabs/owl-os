@@ -53,6 +53,9 @@
     - role: repositories
       become: True
       become_user: root
+    - role: glibc_pin  # Host glibc must match the radar images; see docs/glibc-pin.md
+      become: True
+      become_user: root
     - role: raspios_packages  # Install Raspberry Pi OS optimizations
       become: True
       become_user: root

@@ -1,0 +1,36 @@
+---
+# Role: glibc_pin
+# Keeps the host's glibc at the release the blah2 and retina-spectrum images are built on. The
+# SDRplay service on the host and its clients in those containers share condition variables,
+# which lose wakeups when the two glibc builds differ. See docs/glibc-pin.md.
+
+- name: Load package versions
+  include_vars: versions.yml
+
+- name: Pin glibc to the release the radar images are built on.
+  template:
+    src: glibc-pin.pref
+    dest: /etc/apt/preferences.d/glibc-pin
+    mode: 0644
+
+- name: Update apt cache.
+  apt:
+    update_cache: yes
+
+# Explicit, because the image may already carry a newer glibc than the pin (the Raspberry Pi
+# archive publishes one), and a preference alone only changes what apt picks next time.
+- name: Install glibc at the pinned version.
+  apt:
+    name:
+      - "libc6={{ glibc_version }}"
+      - "libc-bin={{ glibc_version }}"
+    allow_downgrade: yes
+    install_recommends: no
+
+- name: Hold glibc, so an apt upgrade on a running node cannot move it.
+  dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - libc6
+    - libc-bin

@@ -1,0 +1,8 @@
+# glibc must match the blah2 and retina-spectrum images: the SDRplay service on this host and its
+# clients in those containers share condition variables, which lose wakeups across glibc builds.
+# Debian's {{ glibc_version }} (bookworm main) matches the images' base. Without this pin apt
+# would take Debian's newer security build or the Raspberry Pi archive's rpt2 build.
+# Move it only in a release that moves the images too; see docs/glibc-pin.md.
+Package: libc6 libc-bin libc-l10n locales libc-dev-bin libc6-dev
+Pin: version {{ glibc_version }}
+Pin-Priority: 1001
